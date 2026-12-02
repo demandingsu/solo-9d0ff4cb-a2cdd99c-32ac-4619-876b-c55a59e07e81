@@ -45,6 +45,43 @@
       </div>
       <div id="result" class="result" aria-live="polite"></div>
     </section>
+
+    <section class="panel full" id="assign-panel">
+      <div class="panel-head">
+        <h2>4. 耳机分配表 · 两段录音</h2>
+        <span class="hint">从当前接法的耳机中分配（最多 {{ max_assign_headphones }} 副）· 最多 {{ max_people }} 人 · 按当前开着的送声线核对</span>
+      </div>
+
+      <div class="assign-pool" id="assign-pool" aria-label="当前接法可用耳机"></div>
+
+      <div class="toolbar">
+        <button class="btn primary" type="button" id="assign-run">计算分配表</button>
+        <button class="btn ghost" type="button" id="assign-demo">填入分配示例</button>
+        <button class="btn ghost" type="button" id="add-person">+ 添加人员</button>
+        <span id="assign-status" class="status"></span>
+      </div>
+
+      <ul class="people-editor" id="people-list"></ul>
+
+      <div class="issued-box">
+        <div class="issued-head">
+          <span class="hint">首段已发出的耳机：登记后重排时这些人首段仍用已领的那副（仍须符合首段名单）；排不出时记录也会保留。</span>
+        </div>
+        <div id="issued-list" class="issued-chips"></div>
+        <div class="issued-form">
+          <select id="issue-person" aria-label="选择已领耳机的人员"></select>
+          <span class="arrow">→</span>
+          <select id="issue-hp" aria-label="选择已发出的耳机"></select>
+          <button class="btn mini" type="button" id="issue-add">登记领用</button>
+          <span class="hint">也可在下方分配表的首段行点“登记此副”。接法、人员或记录一变，旧表即作废。</span>
+        </div>
+      </div>
+
+      <div id="assign-stale" class="stale-bar" hidden>
+        ⚠ 接法、人员要求或领用记录已有变动，上一张分配表已作废，请重新计算。
+      </div>
+      <div id="assign-result" class="result" aria-live="polite"></div>
+    </section>
   </main>
 
   <footer>

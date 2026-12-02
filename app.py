@@ -5,6 +5,7 @@ import os
 
 from flask import Flask, jsonify, render_template, request
 
+import assignment
 import engine
 
 app = Flask(__name__)
@@ -71,12 +72,21 @@ def _parse(body):
 
 @app.get("/")
 def index():
-    return render_template("index.html", max_lines=engine.MAX_LINES)
+    return render_template(
+        "index.html",
+        max_lines=engine.MAX_LINES,
+        max_people=assignment.MAX_PEOPLE,
+        max_assign_headphones=assignment.MAX_POOL_HEADPHONES,
+    )
 
 
 @app.get("/api/meta")
 def meta():
-    return jsonify({"max_lines": engine.MAX_LINES})
+    return jsonify({
+        "max_lines": engine.MAX_LINES,
+        "max_people": assignment.MAX_PEOPLE,
+        "max_assign_headphones": assignment.MAX_POOL_HEADPHONES,
+    })
 
 
 @app.get("/api/sample")
@@ -184,6 +194,35 @@ def update_rules():
 @app.get("/healthz")
 def healthz():
     return jsonify({"ok": True})
+
+
+@app.post("/api/assign")
+def assign_endpoint():
+    """Allocate the wired headphones to people across the two segments.
+
+    The body is the full drill state (``lines``/``headphones``) plus
+    ``people`` (≤6, per-segment must/forbid lists) and ``issued``
+    (person_id -> headphone_id already handed out for segment 1).
+
+    The allocation is computed against the *currently open* lines.  A
+    well-formed request that cannot be allocated still returns 200 with
+    ``assignment.feasible == false`` and a concrete reason; the client keeps
+    its issuance records.  Malformed people/issued references are 400.
+    """
+    body = request.get_json(silent=True)
+    state, error = _parse(body)
+    if error:
+        return error
+    try:
+        people, issued = assignment.parse_assignment(body, state)
+        result = assignment.solve_assignment(state, people, issued)
+    except engine.ValidationError as exc:
+        return _bad(str(exc))
+    return jsonify({
+        "ok": True,
+        "state": _serialize_state(state),
+        "assignment": result.as_dict(),
+    }), 200
 
 
 SAMPLE = {
